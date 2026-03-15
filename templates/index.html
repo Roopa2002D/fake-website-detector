@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Sentinel | Advanced Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Color Palette & Variables --- */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4A00E0, #8E2DE2);
+            --bg-color: #f4f7fb;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --success: #38a169;
+            --success-bg: #c6f6d5;
+            --warning: #dd6b20;
+            --warning-bg: #feebc8;
+            --danger: #e53e3e;
+            --danger-bg: #fed7d7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        /* --- Header Styling --- */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            margin-top: 2vh;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* --- Layout & Cards --- */
+        .container {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Micro-interaction: Subtle lift on hover */
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        /* --- Form Elements --- */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-left: 0.5rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #8E2DE2;
+            box-shadow: 0 0 0 4px rgba(142, 45, 226, 0.15);
+        }
+
+        button {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 0, 224, 0.25);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 0, 224, 0.35);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* --- Results Section --- */
+        .result-card {
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Dynamic classes handled by Jinja2 */
+        .status-safe { background: var(--success-bg); color: var(--success); }
+        .status-warning { background: var(--warning-bg); color: var(--warning); }
+        .status-danger { background: var(--danger-bg); color: var(--danger); }
+
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0 auto 2rem auto;
+            border: 5px solid #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .analysis-box {
+            text-align: left;
+            background: var(--bg-color);
+            padding: 1.8rem;
+            border-radius: 16px;
+        }
+
+        .analysis-box h4 {
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 1.1rem;
+        }
+
+        .analysis-box ul {
+            list-style-type: none;
+        }
+
+        .analysis-box li {
+            position: relative;
+            padding-left: 1.8rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .analysis-box li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #8E2DE2;
+            font-weight: bold;
+        }
+
+        /* --- Responsive Grid/Flex for Desktop --- */
+        @media (min-width: 768px) {
+            form {
+                flex-direction: row;
+                align-items: flex-end;
+            }
+            .input-group {
+                flex-grow: 1;
+            }
+            button {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>URL Sentinel</h1>
+        <p class="subtitle">AI-Powered Phishing & Threat Detection</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <form method="POST">
+                <div class="input-group">
+                    <label for="url">Scan a new web address</label>
+                    <input type="text" id="url" name="url" value="{{ url }}" placeholder="e.g., https://secure-login.example.com" required autocomplete="off">
+                </div>
+                <button type="submit">Analyze URL</button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="card result-card">
+            
+            {% set status_class = 'status-safe' %}
+            {% if result.score >= 60 %}
+                {% set status_class = 'status-danger' %}
+            {% elif result.score >= 30 %}
+                {% set status_class = 'status-warning' %}
+            {% endif %}
+
+            <div class="status-badge {{ status_class }}">
+                {{ result.status }}
+            </div>
+            
+            <p style="color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Threat Score</p>
+            <div class="score-circle">
+                {{ result.score }}
+            </div>
+
+            <div class="analysis-box">
+                <h4>Detailed Breakdown</h4>
+                <ul>
+                    {% for reason in result.reasons %}
+                        <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
